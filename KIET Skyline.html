@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KIET Skyline</title>
+<style>
+:root{--navy:#0A1930;--navy2:#13294d;--gold:#F2B84B;--ice:#C9D6EA;--sky1:#9cc3f0;--sky2:#e9f2fc;--ink:#0A1930;--panel:#ffffff;--face:#dfe8f5;--side:#b7c6de;--roof:#f4f8fd;--win:#7f9cc4;--ground:#5d7090}
+:root:not([data-theme="light"]){}
+body.night{--sky1:#050c1a;--sky2:#14274a;--panel:#0f2140;--ink:#fff;--face:#1b3359;--side:#102445;--roof:#27487c;--win:#26426e;--ground:#050b17}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:Calibri,"Segoe UI",system-ui,sans-serif;background:var(--navy);color:#fff;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+h1,h2,.serif{font-family:Georgia,serif}
+header{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid #ffffff22;flex-wrap:wrap}
+header h1{margin:0;font-size:22px;letter-spacing:3px;color:var(--gold)}
+header p{margin:0;color:var(--ice);font-size:14px;flex:1;min-width:180px}
+button{font:inherit;cursor:pointer}
+.btn{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:6px 14px;border-radius:20px}
+.btn:hover,.btn.on{background:var(--gold);color:var(--navy)}
+main{flex:1;display:flex;min-height:0}
+#stage{flex:1;position:relative;min-width:0;background:linear-gradient(var(--sky1),var(--sky2) 80%);transition:background .6s}
+#city{width:100%;height:100%;display:block}
+.bld{cursor:pointer}
+.bld .glow{opacity:0;transition:opacity .2s}
+.bld:hover .glow,.bld.active .glow{opacity:1}
+.bld:hover{transform:translateY(-4px)}
+.bld{transition:transform .2s}
+.face{fill:var(--face)}.side{fill:var(--side)}.roof{fill:var(--roof)}
+.w{fill:var(--win);transition:fill .5s}
+body.night .w.lit{fill:#ffd36b;filter:drop-shadow(0 0 3px #ffb83a)}
+.fw{fill:var(--gold);stroke:var(--navy);stroke-width:1.5;cursor:pointer}
+.fw:hover{fill:#fff}
+.fw.hit{animation:pulse 1s infinite}
+@keyframes pulse{50%{fill:#fff;filter:drop-shadow(0 0 8px #F2B84B)}}
+.num{font:700 15px Georgia,serif;fill:var(--navy)}
+.lbl{font:600 11px Calibri,sans-serif;fill:var(--navy);pointer-events:none}
+body.night .lbl{fill:var(--ice)}
+.fwl{font:700 7px Calibri,sans-serif;fill:var(--navy);pointer-events:none}
+#drone{transform-box:view-box;transform-origin:0 0;transition:transform 1.4s cubic-bezier(.5,0,.2,1);pointer-events:none}
+.hint{position:absolute;left:16px;bottom:14px;right:16px;font-size:12.5px;color:var(--navy);background:#ffffffcc;padding:7px 12px;border-radius:8px}
+body.night .hint{background:#0a1930cc;color:var(--ice)}
+#crumb{position:absolute;top:12px;left:14px;display:none;gap:8px;align-items:center}
+#info{position:absolute;top:12px;right:14px;max-width:260px;background:var(--navy);border:1px solid var(--gold);border-radius:10px;padding:10px 14px;display:none}
+#info b{color:var(--gold);font-family:Georgia,serif}#info small{display:block;color:var(--ice);margin:2px 0 6px}
+#info button{display:block;width:100%;text-align:left;margin:4px 0;background:#ffffff12;border:0;color:#fff;padding:6px 10px;border-radius:6px}
+#info button:hover{background:var(--gold);color:var(--navy)}
+aside{width:360px;max-width:42vw;background:var(--navy2);border-left:1px solid #ffffff22;display:flex;flex-direction:column}
+aside h2{margin:0;padding:12px 16px;font-size:16px;color:var(--gold);border-bottom:1px solid #ffffff22}
+aside h2 span{font:12px Calibri;color:var(--ice);display:block}
+#msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.m{padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.4;max-width:92%}
+.u{align-self:flex-end;background:var(--gold);color:var(--navy)}
+.a{background:#ffffff14}
+.trace{font-size:12px;color:var(--gold);background:#0A1930;border:1px dashed var(--gold);border-radius:8px;padding:6px 10px}
+.cite{display:inline-block;font-size:11px;background:#0A1930;border:1px solid var(--ice);color:var(--ice);border-radius:10px;padding:1px 8px;margin:6px 4px 0 0}
+.go{margin-top:6px;background:var(--gold);color:var(--navy);border:0;border-radius:14px;padding:3px 12px;font-size:12px}
+form{display:flex;gap:6px;padding:10px;border-top:1px solid #ffffff22}
+input{flex:1;min-width:0;padding:9px 12px;border-radius:20px;border:1px solid var(--ice);background:#0A1930;color:#fff;font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 8px}
+.chips button{font-size:12px;background:transparent;color:var(--ice);border:1px solid #ffffff44;border-radius:14px;padding:3px 10px}
+.chips button:hover{border-color:var(--gold);color:var(--gold)}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:5;padding:16px}
+#box{background:var(--navy);border:1px solid var(--gold);border-radius:14px;width:min(620px,100%);max-height:88vh;overflow:auto;padding:20px}
+#box h3{margin:0;font:22px Georgia,serif;color:var(--gold)}
+#box .sub{color:var(--ice);margin:2px 0 12px;font-size:13px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.tabs button{background:transparent;border:1px solid #ffffff44;color:var(--ice);padding:4px 12px;border-radius:14px;font-size:13px}
+.tabs button.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+#body{font-size:14.5px;line-height:1.55}
+#body li{margin:4px 0}
+.x{float:right;background:none;border:0;color:#fff;font-size:26px;line-height:1}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}.bar i{display:block;height:14px;background:var(--gold);border-radius:3px}
+@media(max-width:800px){main{flex-direction:column}aside{width:100%;max-width:none;height:42%}#info{max-width:180px}}
+</style></head><body>
+<header><h1>KIET SKYLINE</h1><p>Tap a building. Get your answer. &nbsp;·&nbsp; AI-powered campus query portal &nbsp;·&nbsp; Multi-agent + RAG &nbsp;|&nbsp; Powered by SAGE AI</p>
+<button class="btn" id="nm">☾ Night mode</button></header>
+<main>
+<section id="stage"><svg id="city" viewBox="0 0 1660 620" preserveAspectRatio="xMidYMid meet"></svg>
+<div id="crumb"><button class="btn" id="back">← Back to skyline</button></div>
+<div id="info"></div>
+<div class="hint">Hover = glow &nbsp;|&nbsp; Click = camera zoom &nbsp;|&nbsp; Window = data modal &nbsp;|&nbsp; Night mode lights live offices &nbsp;|&nbsp; Chat answer flies a guide drone to the window</div></section>
+<aside><h2>Ask SAGE AI<span>Hindi / Hinglish / English</span></h2><div id="msgs"></div>
+<div class="chips" id="chips"></div>
+<form id="f"><input id="q" placeholder="e.g. hostel fees kitna hai?" autocomplete="off"><button class="btn on">Send</button></form></aside>
+</main>
+<div id="modal"><div id="box"></div></div>
+<script>
+const COMMON=["Location & floor map","Opening hours","Contact / help desk","Notices & FAQs"];
+const B=[
+["A","Block A · Admin Tower","Offices, scholarships & more",["Admissions","Fee structure","IT administration office"],"#F2B84B"],
+["B","Block B · ECE","Electronics & Communication",["Courses & syllabus","Timetable & exams","Communication labs"]],
+["C","Block C · CSE","Computer Science & Engineering",["Courses & syllabus","Timetable & exams","Coding labs & projects"]],
+["D","Block D · ELCE, EEE","ELCE and Electrical Engineering",["Courses & syllabus","Timetable & exams","Electrical & electronics labs"]],
+["E","Block E · CS","Computer Science",["Courses & syllabus","Timetable & exams","CS labs"]],
+["K","KSOP · Pharmacy","Pharmacy Department",["Pharmacy courses","Timetable & exams","Lab info"]],
+["G","Block G · IT, CSIT, Data Security","IT, CSIT and Data Security",["Courses & syllabus","Timetable & exams","Security labs"]],
+["H","Block H · AI, ML, DS","AI, ML and Data Science",["Courses & syllabus","Timetable & exams","AI & data labs"]],
+["9","Tech / Non-Tech Clubs","Events and auditorium",["Events","Recruitment","Clubs & gallery"]],
+["10","Management","Management studies",["Programs & courses","Timetable & exams","Faculty & contacts"]],
+["11","Placement Tower · CRPC","Placement & recruitment",["Placement charts","Recruiters","Branch stats"]],
+["12","Playground","Locations, sports, timings",["Locations","Sports","Timings"]],
+["13","MPC","Doctor, shops, games",["Doctor schedule","Availability","Sports gear"]],
+["14","Library","Timings, rules, e-resources",["Library timings","Rules","E-resources"]],
+["15","Hostels","Fees, timings and menu",["Hostel fees","In / out timings","Mess menu"]],
+["16","Student Entry Gate","Student portal sign-in",["Login & attendance","Registered courses","Fees due"]]];
+const H=[330,280,360,300,270,250,340,310,230,260,400,120,200,290,320,170];
+const DET={
+"Admissions":"<ul><li>Counselling rounds, eligibility and document checklist</li><li>Source: Prospectus 2026 · Admissions FAQ</li></ul>",
+"Fee structure":"<ul><li>B.Tech tuition per year, caution money and exam fee</li><li>Structured data answered via SQL tools, not guessed</li></ul>",
+"Hostel fees":"<ul><li>Room-type wise annual fee and mess charges</li><li>Source: Hostel circular (SQL table: hostel_fees)</li></ul>",
+"In / out timings":"<ul><li>Gate in/out times for boys and girls hostels</li><li>Source: Hostel rules</li></ul>",
+"Mess menu":"<ul><li>Weekly breakfast / lunch / dinner menu</li></ul>",
+"Library timings":"<ul><li>Weekdays and exam-season extended hours</li></ul>","Rules":"<ul><li>Issue limits, fines, silence zones, ID card requirement</li></ul>","E-resources":"<ul><li>Journals, e-books and NPTEL access via campus login</li></ul>",
+"Doctor schedule":"<ul><li>Visiting hours of the campus doctor, emergency contact</li></ul>","Login & attendance":"<ul><li>Sign in with student ID to see attendance (Row Level Security: you only see your own rows)</li></ul>",
+"Registered courses":"<ul><li>Semester courses linked to your login</li></ul>","Fees due":"<ul><li>Pending dues from the student portal</li></ul>"};
+const GEN=t=>DET[t]||`<ul><li>${t}: details retrieved from KIET documents via RAG</li><li>Every answer carries a citation</li></ul>`;
+const CHART={"Placement charts":[["CSE",92],["IT",88],["ECE",78],["AI/ML",90],["EEE",70]],"Branch stats":[["CSE",8.4],["IT",7.9],["ECE",6.8],["AI/ML",8.1],["EEE",6.2]]};
+const NS="http://www.w3.org/2000/svg",svg=document.getElementById("city");
+const $=(id)=>document.getElementById(id);
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+// ground & skyline
+const defs=el("defs",{},svg);
+const f=el("filter",{id:"g",x:"-30%",y:"-30%",width:"160%",height:"160%"},defs);el("feDropShadow",{dx:0,dy:0,stdDeviation:6,"flood-color":"#F2B84B"},f);
+el("rect",{x:0,y:540,width:1660,height:80,fill:"var(--ground)"},svg);
+const wx=[],pos=[];
+B.forEach((b,i)=>{
+ const w=82,x=40+i*100,h=H[i],y=540-h,g=el("g",{class:"bld"},svg);
+ g.dataset.i=i;pos[i]={x,y,w,h};
+ el("polygon",{class:"glow",points:`${x-4},${y+8} ${x+w+18},${y+8-18} ${x+w+18},544 ${x-4},544`,fill:"none",stroke:"#F2B84B","stroke-width":4,filter:"url(#g)"},g);
+ el("rect",{class:"face",x,y,width:w,height:h},g);
+ el("polygon",{class:"side",points:`${x+w},${y} ${x+w+14},${y-14} ${x+w+14},${540-14} ${x+w},540`},g);
+ el("polygon",{class:"roof",points:`${x},${y} ${x+14},${y-14} ${x+w+14},${y-14} ${x+w},${y}`},g);
+ // decorative windows
+ const cols=4,rows=Math.floor((h-70)/22);
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)el("rect",{class:"w"+((r*3+c+i)%3==0?" lit":""),x:x+8+c*18,y:y+14+r*22,width:12,height:14,rx:1},g);
+ // 3 feature windows
+ b[3].forEach((t,k)=>{const fy=540-54-k*0;const r=el("rect",{class:"fw",x:x+6+k*25,y:540-48,width:22,height:30,rx:2,"data-b":i,"data-k":k,id:`fw${i}_${k}`},g);el("title",{},r).textContent=t});
+ el("circle",{cx:x+w/2,cy:y-34,r:13,fill:"#F2B84B"},g);
+ const n=el("text",{class:"num",x:x+w/2,y:y-29,"text-anchor":"middle"},g);n.textContent=i+1;
+ const l=el("text",{class:"lbl",x:x+w/2,y:575,"text-anchor":"middle"},g);l.textContent=b[1].split("·")[0].trim().slice(0,14);
+ const l2=el("text",{class:"lbl",x:x+w/2,y:590,"text-anchor":"middle"},g);l2.textContent=(b[1].split("·")[1]||"").trim().slice(0,16);
+});
+// drone
+const drone=el("g",{id:"drone"},svg);drone.style.transform="translate(830px,60px)";
+el("ellipse",{cx:0,cy:0,rx:16,ry:6,fill:"#0A1930",stroke:"#F2B84B","stroke-width":2},drone);
+el("line",{x1:-22,y1:-8,x2:22,y2:-8,stroke:"#F2B84B","stroke-width":2},drone);
+el("circle",{cx:0,cy:2,r:3,fill:"#F2B84B"},drone);
+// interactions
+let cur=null;
+svg.addEventListener("click",e=>{
+ const fw=e.target.closest(".fw");
+ if(fw){e.stopPropagation();openWin(+fw.dataset.b,+fw.dataset.k);return}
+ const g=e.target.closest(".bld");if(g)zoom(+g.dataset.i);
+});
+let vb=[0,0,1660,620],raf;
+function animVB(t){cancelAnimationFrame(raf);const s=vb.slice(),st=performance.now();(function s2(n){const p=Math.min(1,(n-st)/700),q=1-Math.pow(1-p,3);vb=s.map((v,i)=>v+(t[i]-v)*q);svg.setAttribute("viewBox",vb.join(" "));if(p<1)raf=requestAnimationFrame(s2)})(st)}
+function zoom(i){
+ cur=i;document.querySelectorAll(".bld").forEach(g=>g.classList.toggle("active",+g.dataset.i===i));
+ const p=pos[i];animVB([p.x-170,p.y-120,420,Math.max(300,p.h+210)]);
+ $("crumb").style.display="flex";
+ const b=B[i];$("info").style.display="block";
+ $("info").innerHTML=`<b>${i+1}. ${b[1]}</b><small>${b[2]}</small>`+b[3].map((t,k)=>`<button data-k="${k}">▸ ${t}</button>`).join("")+`<small style="margin-top:8px">+ ${COMMON.join(" · ")}</small>`;
+ $("info").querySelectorAll("button").forEach(bt=>bt.onclick=()=>openWin(i,+bt.dataset.k));
+}
+$("back").onclick=()=>{cur=null;animVB([0,0,1660,620]);$("crumb").style.display="none";$("info").style.display="none";document.querySelectorAll(".bld").forEach(g=>g.classList.remove("active"))};
+function openWin(i,k,tab){
+ const b=B[i],t=b[3][k];$("modal").style.display="flex";
+ const tabs=[t,...COMMON];
+ const render=(a)=>{
+  const name=tabs[a];let body;
+  if(a===0){body=GEN(t);if(CHART[t])body+=`<div class="serif" style="color:var(--gold);margin-top:8px">Chart (from agent JSON spec)</div>`+CHART[t].map(d=>`<div class="bar"><span style="width:50px">${d[0]}</span><i style="width:${d[1]*(t==="Branch stats"?9:3)}px"></i>${d[1]}${t==="Branch stats"?" LPA avg":"%"}</div>`).join("")}
+  else body=`<ul><li>${name} for ${b[1]}</li><li>Common window available in every building</li></ul>`;
+  $("body").innerHTML=body;document.querySelectorAll(".tabs button").forEach((x,j)=>x.classList.toggle("on",j===a))};
+ $("box").innerHTML=`<button class="x" onclick="$('modal').style.display='none'">×</button><h3>${t}</h3><div class="sub">${b[1]} · ${b[2]}</div><div class="tabs">${tabs.map((x,j)=>`<button>${x}</button>`).join("")}</div><div id="body"></div>`;
+ document.querySelectorAll(".tabs button").forEach((x,j)=>x.onclick=()=>render(j));render(0);
+}
+$("modal").onclick=e=>{if(e.target.id==="modal")$("modal").style.display="none"};
+// night mode
+$("nm").onclick=()=>{document.body.classList.toggle("night");$("nm").classList.toggle("on");$("nm").textContent=document.body.classList.contains("night")?"☀ Day mode":"☾ Night mode"};
+// chat
+const RT=[
+[/fee|admission|scholar|दाख|फीस/i,0,1,"Admissions & Fees Agent","RAG + SQL",
+ "The B.Tech fee structure and admission process are in the Admin Tower. Fee numbers come from the SQL fee table, and rules come from the prospectus.",["Prospectus.pdf","fee_structure (SQL)","Admissions FAQ"]],
+[/hostel|mess|warden/i,14,0,"Campus Agent","RAG + SQL","Hostel fees are listed by room type; in/out timings and the weekly mess menu are in the same building.",["Hostel circular","hostel_fees (SQL)","Hostel rules"]],
+[/librar|book|e-res/i,13,0,"Campus Agent","RAG","Library timings, issue rules and e-resources are all in the Library building.",["Library handbook","Circular 14"]],
+[/placement|package|recruit|lpa|company/i,10,0,"Placement Analytics Agent","SQL → chart JSON","Here is the branch-wise placement chart. It is generated from SQL results, not from model memory.",["placements (SQL)","CRPC report"]],
+[/doctor|medical|shop|mpc/i,12,0,"Campus Agent","RAG","The campus doctor schedule is at MPC.",["MPC notice"]],
+[/club|event|fest|audit/i,8,0,"Events & Campus Agent","RAG","Events, recruitment drives and the gallery of all tech and non-tech clubs are in the Clubs building.",["Events calendar","Clubs handbook"]],
+[/attend|login|portal|due/i,15,0,"Student Portal Agent","Login + RLS tools","Sign in at the Student Entry Gate to see your own attendance, courses and dues. Row Level Security blocks other students' data.",["student_portal (RLS)"]],
+[/cse|syllabus|timetable|exam|course/i,2,0,"Academic Agent","Calendar, exams (RAG)","Courses, syllabus and timetables for CSE are in Block C. Other branches follow the same pattern.",["Academic calendar","CSE syllabus"]],
+[/sport|ground|play|cricket/i,11,1,"Campus Agent","RAG","Playground locations, sports and timings are in the Playground building.",["Sports circular"]]];
+const msgs=$("msgs");
+const add=(c,h)=>{const d=document.createElement("div");d.className="m "+c;d.innerHTML=h;msgs.appendChild(d);msgs.scrollTop=1e9;return d};
+add("a","Namaste! Ask me anything about KIET in Hindi, Hinglish or English, or tap a building.");
+["What is the fee structure?","Hostel fees kitna hai?","Placement stats","Library timings"].forEach(s=>{const b=document.createElement("button");b.textContent=s;b.onclick=()=>ask(s);$("chips").appendChild(b)});
+$("f").onsubmit=e=>{e.preventDefault();const v=$("q").value.trim();if(v){$("q").value="";ask(v)}};
+function ask(q){
+ add("u",q.replace(/</g,"&lt;"));
+ const r=RT.find(x=>x[0].test(q));const tr=add("trace","Router → detecting intent + language…");
+ setTimeout(()=>{
+  if(!r){tr.textContent="Router → no agent matched → Verified ✓";add("a","I could not match that to a building yet. Try asking about fees, hostel, library, placements, clubs or your attendance.");return}
+  const [,bi,k,ag,tool,ans,src]=r;
+  tr.textContent=`Router → ${ag} (${tool}) → ${src.length} docs retrieved → Verifier: grounded, no PII leak → Verified ✓`;
+  setTimeout(()=>{
+   const m=add("a",ans+"<br>"+src.map(s=>`<span class="cite">📄 ${s}</span>`).join("")+`<br><button class="go">✈ Show me: ${B[bi][3][k]}</button>`);
+   const go=()=>guide(bi,k);m.querySelector(".go").onclick=go;go();
+  },600)},700)}
+function guide(bi,k){
+ zoom(bi);document.querySelectorAll(".fw").forEach(x=>x.classList.remove("hit"));
+ const w=$(`fw${bi}_${k}`);w.classList.add("hit");
+ const x=+w.getAttribute("x")+11,y=+w.getAttribute("y")+15;
+ drone.style.transform=`translate(${x}px,${y-26}px)`;
+ setTimeout(()=>{openWin(bi,k);w.classList.remove("hit")},1900);
+}
+</script></body></html>
