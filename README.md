@@ -28,3 +28,5 @@ Mac/Linux: `pip install -r requirements.txt && python -m uvicorn app.main:app`
 - Students and faculty are signed out after 5 minutes without activity.
 - Voice typing needs Chrome or Edge, microphone permission and internet.
 - Before any real deployment set `JWT_SECRET` and change the demo passwords.
+--------------------------------------------------------------------------------------------
+LINK OF THE WEBSITE : https://kiet-skyline.onrender.com/#home
